@@ -474,10 +474,13 @@ header .button,
   cursor: zoom-in;
 }
 
+/* Рамка главного фото одного размера для всех снимков и инструкций:
+   картинка вписывается целиком, без обрезки (полный размер открывается по клику) */
 .zoom-button img {
   display: block;
   width: 100%;
-  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
 }
 
 .thumbnails {
@@ -1293,6 +1296,14 @@ function getGallery(product, colorIndex) {
       alt: `${product.name} KSL: ${MACRO_PHOTO_CAPTION}`,
     });
   }
+
+  // Инструкции и схемы всегда идут в самом конце галереи
+  (ASSETS.instructionPhotos[product.id] || []).forEach(photo => {
+    gallery.push({
+      src: photo.src,
+      alt: `${product.name} KSL: ${photo.caption}`,
+    });
+  });
   return gallery;
 }
 
@@ -1862,8 +1873,20 @@ const ASSETS = {
     ],
   },
   eaveTapePhotos: {
-    0: [
-      "assets/karniznaya-white-1.webp",
+    0: ["assets/karniznaya-white-1.webp"],
+    9005: ["assets/karniznaya-9005-1.webp"],
+    8017: ["assets/karniznaya-8017-1.webp"],
+    7016: ["assets/karniznaya-7016-1.webp"],
+  },
+  // Схемы и инструкции: показываются в конце галереи товара, для любого цвета
+  instructionPhotos: {
+    aeroelement: [
+      { src: "assets/aeroelement-instruction-1.webp", caption: "схема установки" },
+      { src: "assets/aeroelement-instruction-2.webp", caption: "инструкция по монтажу" },
+    ],
+    primykanie: [
+      { src: "assets/primykanie-instruction-1.webp", caption: "схема применения" },
+      { src: "assets/primykanie-instruction-2.webp", caption: "инструкция по монтажу" },
     ],
   },
   singlePhotos: {
