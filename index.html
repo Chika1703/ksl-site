@@ -1179,10 +1179,10 @@ const PRODUCTS = [
     description: "Не пускает под кровлю птиц и насекомых и не мешает вентиляции. Выдерживает воду и солнечные лучи.",
     usage: "Применяется на карнизном свесе кровли.",
     colors: [
+      { ral: 0, name: "Белый" },
       { ral: 9005, name: "Чёрный" },
       { ral: 8017, name: "Коричневый" },
       { ral: 7016, name: "Серый" },
-      { ral: 0, name: "Белый" },
     ],
     specs: [
       ["Длина", "5,0 м"],
@@ -1267,10 +1267,14 @@ function photoPlaceholder(text) {
 function photosByColorFor(product) {
   if (product.id === "aeroelement") return ASSETS.aeroelementPhotos;
   if (product.id === "primykanie") return ASSETS.flashingTapePhotos;
+  if (product.id === "karniznaya") return ASSETS.eaveTapePhotos;
   return null;
 }
 
 function getGallery(product, colorIndex) {
+  const singlePhoto = ASSETS.singlePhotos[product.id];
+  if (singlePhoto) return [{ src: singlePhoto, alt: `${product.name} KSL` }];
+
   const photosByColor = photosByColorFor(product);
   if (!photosByColor) return null;
 
@@ -1296,11 +1300,14 @@ function getGallery(product, colorIndex) {
 /* ===== Разметка: блоки страницы ===== */
 
 function cardImage(product) {
+  const singlePhoto = ASSETS.singlePhotos[product.id];
   const photosByColor = photosByColorFor(product);
-  if (!photosByColor) return photoPlaceholder();
 
-  const firstPhotoOfBlackColor = photosByColor[9005][0];
-  return `<img class="card-image" src="${firstPhotoOfBlackColor}" alt="${product.name} KSL" draggable="false">`;
+  const src = singlePhoto
+    || (photosByColor && (photosByColor[9005] || Object.values(photosByColor)[0])[0]);
+  if (!src) return photoPlaceholder();
+
+  return `<img class="card-image" src="${src}" alt="${product.name} KSL" draggable="false">`;
 }
 
 function productCards() {
@@ -1460,7 +1467,7 @@ function productPage(product) {
   const mainPhoto = gallery ? zoomableImage(gallery[0]) : photoPlaceholder();
 
   const thumbnailSlots = gallery || [0, 1, 2];
-  const thumbnails = thumbnailSlots.map((photo, index) => {
+  const thumbnails = gallery && gallery.length < 2 ? "" : thumbnailSlots.map((photo, index) => {
     const label = gallery ? photo.alt : `Фото ${index + 1}`;
     const content = gallery
       ? `<img src="${photo.src}" alt="">`
@@ -1853,6 +1860,15 @@ const ASSETS = {
       "assets/primykanie-8019-2.webp",
       "assets/primykanie-8019-3.webp",
     ],
+  },
+  eaveTapePhotos: {
+    0: [
+      "assets/karniznaya-white-1.webp",
+    ],
+  },
+  singlePhotos: {
+    butil: "assets/butil-1.webp",
+    psul: "assets/psul-1.webp",
   },
   installVideo: "assets/install-video.mp4",
   installVideoPoster: "assets/install-video-poster.jpg",
