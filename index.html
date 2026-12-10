@@ -118,6 +118,10 @@ select, button { cursor: pointer; }
   padding: 0 20px;
 }
 
+.columns > * {
+  min-width: 0;
+}
+
 .columns {
   display: grid;
   gap: 44px;
@@ -155,6 +159,11 @@ header {
   background: var(--black);
   color: var(--cream);
   border-bottom: 2px solid var(--gold);
+}
+
+/* Шапка шире обычного контейнера: в ней два номера с логотипами операторов */
+header .container {
+  max-width: 1520px;
 }
 
 .header-bar {
@@ -523,14 +532,15 @@ header .button,
   object-fit: contain;
 }
 
+/* Миниатюры крупнее и без обрезки: карточка видна целиком, надписи читаются лучше */
 .thumbnails {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   margin-top: 10px;
 }
 
 .thumbnails button {
-  flex: 1;
   padding: 0;
   overflow: hidden;
   background: none;
@@ -545,8 +555,9 @@ header .button,
 .thumbnails img {
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  image-rendering: auto;
 }
 
 .color-swatches {
@@ -661,6 +672,7 @@ th {
 
 form {
   display: grid;
+  min-width: 0;
   gap: 14px;
   padding: 28px;
   background: var(--white);
@@ -684,6 +696,25 @@ input, textarea, select {
   border-radius: 6px;
   color: var(--text);
   font: inherit;
+}
+
+/* Поле «Сообщение»: без ручки изменения размера и без полосы прокрутки,
+   высота растёт по мере набора текста, длинные строки переносятся */
+label {
+  min-width: 0;
+}
+
+textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  resize: none;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: none;
+}
+
+textarea::-webkit-scrollbar {
+  display: none;
 }
 
 .honeypot {
@@ -920,14 +951,25 @@ dialog img {
 
 /* ===== Адаптивность ===== */
 
-@media (max-width: 1180px) {
+@media (max-width: 1560px) {
   .logo-text,
   .theme-toggle-label {
     display: none;
   }
 }
 
-@media (max-width: 1100px) {
+@media (min-width: 861px) and (max-width: 1100px) {
+  nav a {
+    padding: 10px 7px;
+  }
+
+  nav .button {
+    margin-left: 2px;
+    padding: 8px 14px;
+  }
+}
+
+@media (max-width: 1250px) {
   .phone-link--header + .phone-link--header {
     display: none;
   }
@@ -1248,7 +1290,7 @@ const PRODUCTS = [
       ["Длина", "5,0 м"],
       ["Ширина", "10 см"],
       ["Вес рулона", "0,300 кг"],
-      ["В коробке", "10 или 20 шт"],
+      ["В коробке", "10 шт; 20 шт"],
       ["Материал", "полиэтилен"],
       ["Страна производства", "Беларусь"],
     ],
@@ -1653,7 +1695,64 @@ function setupPage(product) {
   const form = $("#request-form");
   if (form) form.addEventListener("submit", submitRequest);
 
+  // Поле «Сообщение» растёт вместе с текстом (до 320 px, дальше прокручивается без полосы)
+  const messageField = $("textarea[name=message]");
+  if (messageField) {
+    const fitMessageHeight = () => {
+      messageField.style.height = "auto";
+      messageField.style.height = `${Math.min(messageField.scrollHeight + 4, 320)}px`;
+    };
+    messageField.addEventListener("input", fitMessageHeight);
+  }
+
   if (product) setupProductGallery(product);
+}
+
+// Миниатюры: большое фото уменьшаем ступенями через canvas,
+// иначе браузер сжимает его грубо и мелкий текст «рассыпается» в пиксели.
+// Если canvas недоступен (например, сайт открыт как файл), остаётся обычное фото.
+const THUMBNAIL_WIDTH = 480;
+
+function setThumbnail(img, src) {
+  if (!img) return;
+  img.src = src;
+  img.dataset.full = src;
+
+  const full = new Image();
+  full.onload = () => {
+    try {
+      if (full.naturalWidth <= THUMBNAIL_WIDTH * 1.5) return;
+
+      const targetHeight = Math.round(full.naturalHeight * THUMBNAIL_WIDTH / full.naturalWidth);
+      let current = full;
+      let width = full.naturalWidth;
+      let height = full.naturalHeight;
+
+      while (width / 2 > THUMBNAIL_WIDTH) {
+        width = Math.round(width / 2);
+        height = Math.round(height / 2);
+        const step = document.createElement("canvas");
+        step.width = width;
+        step.height = height;
+        const stepContext = step.getContext("2d");
+        stepContext.imageSmoothingQuality = "high";
+        stepContext.drawImage(current, 0, 0, width, height);
+        current = step;
+      }
+
+      const result = document.createElement("canvas");
+      result.width = THUMBNAIL_WIDTH;
+      result.height = targetHeight;
+      const resultContext = result.getContext("2d");
+      resultContext.imageSmoothingQuality = "high";
+      resultContext.drawImage(current, 0, 0, THUMBNAIL_WIDTH, targetHeight);
+
+      if (img.dataset.full === src) img.src = result.toDataURL("image/webp", 0.92);
+    } catch (error) {
+      // оставляем исходное фото
+    }
+  };
+  full.src = src;
 }
 
 function setupProductGallery(product) {
@@ -1675,7 +1774,7 @@ function setupProductGallery(product) {
 
     if (refreshThumbnails) {
       thumbnailButtons.forEach((button, index) => {
-        button.querySelector("img").src = gallery[index].src;
+        setThumbnail(button.querySelector("img"), gallery[index].src);
         button.setAttribute("aria-label", gallery[index].alt);
       });
     }
@@ -1685,6 +1784,13 @@ function setupProductGallery(product) {
   }
 
   showPhoto();
+
+  const firstGallery = getGallery(product, 0);
+  if (firstGallery) {
+    thumbnailButtons.forEach((button, index) => {
+      if (firstGallery[index]) setThumbnail(button.querySelector("img"), firstGallery[index].src);
+    });
+  }
 
   thumbnailButtons.forEach((button, index) => {
     button.onclick = () => {
