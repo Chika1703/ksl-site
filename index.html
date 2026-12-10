@@ -1226,7 +1226,7 @@ const FLASHING_TAPE_COLORS = [
   { ral: 8017, name: "Коричневый" },
   { ral: 7016, name: "Серый" },
   { ral: 8004, name: "Терракотовый" },
-  { ral: 8019, name: "Тёмно-коричневый" },
+  { ral: 8019, rr: "RR32", name: "Тёмно-коричневый" },
 ];
 
 
@@ -1364,7 +1364,7 @@ const $$ = selector => [...document.querySelectorAll(selector)];
 const phoneHref = number => `tel:${number}`;
 
 const colorLabel = color =>
-  `RAL ${color.ral || "не указан"}${color.name ? " · " + color.name : ""}`;
+  `RAL ${color.ral || "не указан"}${color.rr ? " (" + color.rr + ")" : ""}${color.name ? " · " + color.name : ""}`;
 
 function photoPlaceholder(text) {
   return `<div class="photo-placeholder">${text || "Фото продукции будет добавлено"}</div>`;
