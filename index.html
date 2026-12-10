@@ -4,15 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>КровСервисЛиния KSL Пинск Кровельные аксессуары РБ</title>
-<meta name="description" content="KSL КровСервисЛиния - компания по производству кровельных аксессуаров белорусского бренда. универсальные и индивидуальные товары, а главное, с душой!">
-<link rel="canonical" href="https://kslprom.ru/">
-<meta property="og:title" content="КровСервисЛиния KSL Пинск Кровельные аксессуары РБ">
-<meta property="og:description" content="Компания по производству кровельных аксессуаров белорусского бренда KSL.">
-<meta property="og:url" content="https://kslprom.ru/">
-<meta property="og:image" content="https://kslprom.ru/assets/logo.png">
-<meta property="og:locale" content="ru_RU">
-<link rel="icon" href="assets/logo.png">
+<title>КровСервисЛиния KSL. Кровельные аксессуары, Пинск</title>
+<meta name="description" content="КровСервисЛиния, бренд KSL. Аэроэлемент конька, лента примыкания, лента карнизная, бутиловая лента и лента ПСУЛ. Поставки в Беларусь, Россию и Казахстан.">
+<meta property="og:title" content="КровСервисЛиния KSL. Кровельные аксессуары">
 <meta property="og:type" content="website">
 
 <script>
@@ -814,10 +808,6 @@ dialog img {
   border-top: 0;
 }
 
-[data-theme="light"] .section-dark h2 {
-  color: var(--gold);
-}
-
 [data-theme="light"] header {
   background: var(--cream);
   color: var(--text);
@@ -1151,6 +1141,9 @@ const siteConfig = (() => {
   }
 })();
 
+// Заявки уходят через Formspree на почту, привязанную к этой форме
+const FORM_ENDPOINT = "https://formspree.io/f/xjyrgdkb";
+
 
 /* ===== Данные: контакты ===== */
 
@@ -1232,7 +1225,7 @@ const FLASHING_TAPE_COLORS = [
   { ral: 8017, name: "Коричневый" },
   { ral: 7016, name: "Серый" },
   { ral: 8004, name: "Терракотовый" },
-  { ral: 8019, rr: "RR32", name: "Тёмно-коричневый" },
+  { ral: 8019, name: "Тёмно-коричневый" },
 ];
 
 
@@ -1271,7 +1264,7 @@ const PRODUCTS = [
     usage: "Применяется на примыканиях кровли к вертикальным и горизонтальным поверхностям.",
     colors: FLASHING_TAPE_COLORS,
     specs: [
-      ["Варианты", "ЛП ЗД; ЛП гофрированная; ЛП ЗД трапеция"],
+      ["Виды примыканий", "Лента примыканий - 3Д; Лента примыканий - Гофрированная; Лента примыканий - 3Д ТРАПЕЦИЯ"],
       ["Длина", "5,0 м"],
       ["Ширина", "300 мм"],
       ["Вес рулона", "4,0 кг"],
@@ -1330,11 +1323,11 @@ const ADVANTAGES = [
   },
   {
     title: "Отсрочка платежа",
-    text: "Юридическим лицам и индивидуальным предпринимателям даём 5 календарных дней.",
+    text: "Юридическим лицам и ИП даём 5 - 15 календарных дней отсрочки.",
   },
   {
-    title: "Цвета по RAL",
-    text: "Код RAL указан на странице каждого товара, где цвета определены.",
+    title: "Качество и забота о клиенте",
+    text: "Даём гарантию на изделия и вкладываем душу в работу, чтобы каждый клиент остался доволен.",
   },
 ];
 
@@ -1345,7 +1338,7 @@ const CUSTOMER_GROUPS = [
   },
   {
     title: "Строительные компании",
-    text: "Материалы для строительства и ремонта кровель.",
+    text: "Материалы для строительства и ремонта кровли.",
   },
   {
     title: "Ремонтные бригады и кровельщики",
@@ -1353,7 +1346,7 @@ const CUSTOMER_GROUPS = [
   },
   {
     title: "Оптовые покупатели",
-    text: "Условия для оптовых покупателей обсуждаем по заявке.",
+    text: "Условия для оптовых покупателей обсуждаем по заявке. К каждому клиенту индивидуальный подход",
   },
 ];
 
@@ -1370,7 +1363,7 @@ const $$ = selector => [...document.querySelectorAll(selector)];
 const phoneHref = number => `tel:${number}`;
 
 const colorLabel = color =>
-  `RAL ${color.ral || "не указан"}${color.rr ? " (" + color.rr + ")" : ""}${color.name ? " · " + color.name : ""}`;
+  `RAL ${color.ral || "не указан"}${color.name ? " · " + color.name : ""}`;
 
 function photoPlaceholder(text) {
   return `<div class="photo-placeholder">${text || "Фото продукции будет добавлено"}</div>`;
@@ -1517,7 +1510,7 @@ function aboutSection() {
       <div>
         <h2>О компании</h2>
         <p>КровСервисЛиния производит кровельные аксессуары белорусского бренда. Работаем с организациями и частными предпринимателями Беларуси, России и Казахстана. Выпускаем как типовые товары, так и изделия под заказ — у нас к каждому покупателю индивидуальный подход.</p>
-        <p>Юридическим лицам и ИП мы предоставляем отсрочку платежа на 5 календарных дней. Для оптовых клиентов условия оплаты согласовываются персонально.</p>
+        <p>Юридическим лицам и ИП мы предоставляем отсрочку платежа на 5 - 15 календарных дней. Для оптовых клиентов условия оплаты согласовываются персонально.</p>
         <a class="button" href="#contacts" data-form>Оставить заявку</a>
       </div>
       <figure class="about-certificate">
@@ -1848,18 +1841,32 @@ async function submitRequest(event) {
   const submitButton = form.querySelector("button");
   submitButton.disabled = true;
 
-  if (data.product) {
-    data.message = `Страница товара: ${data.product}\n${data.message}`;
+  // Скрытое поле-ловушка для роботов: человек его не заполняет
+  if (data.site) {
+    form.reset();
+    showFormMessage("success", "Заявка отправлена. Мы свяжемся с вами.");
+    submitButton.disabled = false;
+    return;
   }
 
+  const payload = {
+    "Имя": data.name.trim(),
+    "Телефон": data.phone.trim(),
+    "Сообщение": data.message.trim(),
+    "Тема заявки": data.topic,
+    _subject: `Заявка с сайта KSL: ${data.product || data.topic}`,
+  };
+  if (data.email.trim()) payload.email = data.email.trim();
+  if (data.product) payload["Страница товара"] = data.product;
+
   try {
-    const response = await fetch(siteConfig.formUrl || "send.php", {
+    const response = await fetch(siteConfig.formUrl || FORM_ENDPOINT, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
     });
     const result = await response.json();
-    if (!response.ok || !result.ok) throw new Error("Request was not accepted");
+    if (!response.ok || result.errors) throw new Error("Request was not accepted");
 
     form.reset();
     showFormMessage("success", "Заявка отправлена. Мы свяжемся с вами.");
