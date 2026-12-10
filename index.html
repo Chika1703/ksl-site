@@ -201,6 +201,46 @@ nav a {
   white-space: nowrap;
 }
 
+.phone-link--header {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.contact-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.contact-phone > span:first-child {
+  text-decoration: underline;
+}
+
+/* Логотипы операторов: одинаковая плашка и одинаковый размер знака */
+.phone-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 26px;
+  border: 1.5px solid var(--gold);
+  border-radius: 7px;
+  color: var(--gold);
+}
+
+[data-theme="light"] .phone-badge {
+  border-color: var(--gold-dark);
+  color: var(--gold-dark);
+}
+
+.phone-logo {
+  width: auto;
+  height: 16px;
+  max-width: 28px;
+}
+
 .menu-toggle {
   display: none;
   flex: none;
@@ -851,18 +891,18 @@ dialog img {
     padding: 8px 20px;
   }
 
-  nav a:not(.button):not(.phone-link) {
+  nav a:not(.button) {
     border-radius: 6px;
     transition: background 0.15s, color 0.15s, box-shadow 0.15s;
   }
 
-  nav a:not(.button):not(.phone-link):hover {
+  nav a:not(.button):hover {
     background: rgba(255, 255, 255, 0.05);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     color: var(--gold);
   }
 
-  [data-theme="light"] nav a:not(.button):not(.phone-link):hover {
+  [data-theme="light"] nav a:not(.button):hover {
     background: rgba(0, 0, 0, 0.035);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     color: var(--gold-dark);
@@ -883,6 +923,12 @@ dialog img {
 @media (max-width: 1180px) {
   .logo-text,
   .theme-toggle-label {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .phone-link--header + .phone-link--header {
     display: none;
   }
 }
@@ -1022,7 +1068,8 @@ dialog img {
       <a href="#catalog">Продукция</a>
       <a href="#about">О компании</a>
       <a href="#contacts">Контакты</a>
-      <a class="phone-link phone-link--header" id="header-phone"></a>
+      <a class="phone-link phone-link--header" id="header-phone-1"></a>
+      <a class="phone-link phone-link--header" id="header-phone-2"></a>
       <a class="button" href="#contacts" data-form>Оставить заявку</a>
     </nav>
 
@@ -1061,11 +1108,16 @@ function createIcon(paths, { filled = false } = {}) {
   return `<svg viewBox='0 0 24 24' width='26' height='26' fill='${fill}' fill-rule='evenodd' stroke='${stroke}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>${paths}</svg>`;
 }
 
+// Логотипы операторов для номеров в шапке (одноцветные, цвет задаётся в CSS)
+const OPERATOR_LOGOS = {
+  a1: "<svg class='phone-logo' viewBox='0 0 483 494' fill='currentColor' stroke='currentColor' stroke-width='2' stroke-linejoin='round' aria-hidden='true'><path d='M465.741 14.1663L465.742 0L409.772 8.07877C404.818 22.814 398.157 55.186 336.323 86.4201V150.198C336.323 150.198 371.453 138.705 399.694 111.112V310.35L465.001 315.414L465.115 274.451C462.667 187.86 462.894 100.7 465.741 14.1663ZM268.745 71.9694L178.214 54.8446L151.795 130.853C120.65 226.604 87.7405 322.639 53.4642 417.707C116.152 398.875 157.774 360.131 189.659 315.698H179.638L225.586 164.477L240.162 215.567C269.599 134.324 268.745 71.9694 268.745 71.9125V71.9694ZM270.168 72.1969L268.745 71.9694C268.745 71.9694 269.6 134.264 240.163 215.564L268.745 315.698H189.659C157.774 360.131 116.152 398.875 53.4642 417.707C44.2404 443.195 35.0165 468.683 25.6218 494L134.429 482.622L159.994 392.958L284.516 387.383L306.722 464.643L384.612 456.166L270.168 72.1969Z'/></svg>",
+  t2: "<svg class='phone-logo phone-logo--t2' viewBox='355 446 670 488' fill='currentColor' fill-rule='evenodd' aria-hidden='true'><path d='M745 835L745 933L1017 933L1017 835ZM355 564L355 663L454 663L455 565ZM968 544L943 527L914 515L883 509L852 509L822 515L788 530L767 545L748 564L729 592L720 613L713 643L713 663L811 663L815 643L823 629L833 619L856 608L874 607L892 612L903 619L913 629L923 648L925 665L922 681L913 697L899 710L884 717L875 719L745 719L745 817L884 817L903 814L923 808L950 795L974 777L990 760L1006 736L1019 704L1024 676L1024 651L1019 622L1006 590L989 565ZM472 446L472 790L478 823L489 850L500 868L521 892L548 912L573 924L612 933L728 933L728 835L572 834L572 664L688 663L689 565L573 564L572 446Z'/></svg>",
+};
+
 const contacts = {
   phones: [
-    { label: "+375 29 356-25-26", number: "+375293562526" },
-    { label: "+7 977-690-43-44", number: "+79776904344" },
-    { label: "+7 906-553-43-62", number: "+79065534362" },
+    { label: "+375 29 356-25-26", number: "+375293562526", operator: "a1" },
+    { label: "+7 977-690-43-44", number: "+79776904344", operator: "t2" },
   ],
   email: "KSL.8@yandex.by",
   address: "Республика Беларусь, 225710, Брестская обл., г. Пинск, ул. Индустриальная, д. 5Э, корпус 1",
@@ -1093,13 +1145,18 @@ const contacts = {
     },
     {
       name: "MAX",
-      url: "https://max.ru/",
-      icon: createIcon("<rect x='3.5' y='3.5' width='17' height='17' rx='5'/><path d='M8 16V8l4 5 4-5v8'/>"),
+      url: "https://max.ru/u/f9LHodD0cOKHQMrA6Jn1yr_T70qyDZQRFvw66GaS6rXh5wrg41_ss_Bagec",
+      icon: createIcon("<path d='M17.10 4.80 L15.30 3.80 L14.00 3.40 L12.70 3.30 L12.60 3.20 L10.60 3.30 L9.70 3.50 L7.90 4.20 L6.40 5.20 L5.10 6.50 L4.10 8.10 L3.60 9.40 L3.30 11.00 L3.30 12.90 L3.40 13.00 L3.50 14.50 L4.40 17.90 L4.60 20.00 L5.10 20.40 L6.10 20.40 L7.00 20.10 L7.80 19.60 L8.30 19.10 L8.90 19.60 L9.90 20.10 L10.60 20.30 L12.80 20.40 L12.90 20.30 L14.10 20.20 L15.30 19.80 L16.50 19.20 L17.50 18.50 L18.70 17.30 L19.40 16.30 L20.30 14.20 L20.60 12.70 L20.60 11.00 L20.30 9.40 L19.50 7.50 L18.60 6.20Z M14.90 8.40 L15.90 9.60 L16.20 10.20 L16.50 11.30 L16.50 12.40 L16.30 13.20 L15.50 14.60 L14.80 15.30 L14.20 15.70 L13.00 16.20 L11.60 16.30 L10.70 16.10 L9.80 15.60 L9.60 15.60 L8.70 16.30 L8.30 16.30 L7.90 15.70 L7.60 14.60 L7.50 11.60 L7.90 10.10 L8.40 9.20 L8.90 8.60 L9.50 8.10 L10.40 7.60 L11.60 7.30 L12.30 7.30 L13.30 7.50 L14.20 7.90Z'/>", { filled: true }),
     },
     {
-      name: "E-mail",
-      url: "mailto:KSL.8@yandex.by",
-      icon: createIcon("<rect x='3' y='5' width='18' height='14' rx='2'/><path d='m3.5 7 8.5 6.5L20.5 7'/>"),
+      name: "Gmail",
+      url: "https://mail.google.com/mail/?view=cm&fs=1&to=KSL.8@yandex.by",
+      icon: createIcon("<path d='M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z'/>", { filled: true }),
+    },
+    {
+      name: "Яндекс Почта",
+      url: "https://mail.yandex.by/compose?to=KSL.8@yandex.by",
+      icon: createIcon("<path transform='translate(-5.3 -5.3) scale(1.45)' d='M13.32 7.666h-.924c-1.694 0-2.585.858-2.585 2.123 0 1.43.616 2.1 1.881 2.959l1.045.704-3.003 4.487H7.49l2.695-4.014c-1.55-1.111-2.42-2.19-2.42-4.015 0-2.31 1.606-3.872 4.642-3.872h3.388V17.94h-2.475V7.666z'/>", { filled: true }),
     },
   ],
 };
@@ -1351,8 +1408,10 @@ function requestForm(topic, productName) {
 }
 
 function contactsBlock(topic, productName) {
-  const phones = contacts.phones
-    .map(phone => `<p><a href="${phoneHref(phone.number)}"><b>${phone.label}</b></a></p>`)
+  // Сначала российский номер (t2), затем белорусский (A1) — как в шапке
+  const phones = [...contacts.phones]
+    .reverse()
+    .map(phone => `<p><a class="contact-phone" href="${phoneHref(phone.number)}"><span>${phone.label}</span><span class="phone-badge">${OPERATOR_LOGOS[phone.operator]}</span></a></p>`)
     .join("");
 
   const socialLinks = contacts.socials
@@ -1405,8 +1464,8 @@ function aboutSection() {
     <div class="container columns about-layout">
       <div>
         <h2>О компании</h2>
-        <p>КровСервисЛиния производит кровельные аксессуары белорусского бренда. Работаем с организациями и частными предпринимателями Беларуси, России и Казахстана. Выпускаем универсальные и индивидуальные товары.</p>
-        <p>Юридическим лицам и индивидуальным предпринимателям мы даём отсрочку платежа на 5 календарных дней.</p>
+        <p>КровСервисЛиния производит кровельные аксессуары белорусского бренда. Работаем с организациями и частными предпринимателями Беларуси, России и Казахстана. Выпускаем как типовые товары, так и изделия под заказ — у нас к каждому покупателю индивидуальный подход.</p>
+        <p>Юридическим лицам и ИП мы предоставляем отсрочку платежа на 5 календарных дней. Для оптовых клиентов условия оплаты согласовываются персонально.</p>
         <a class="button" href="#contacts" data-form>Оставить заявку</a>
       </div>
       <figure class="about-certificate">
@@ -1770,10 +1829,13 @@ function setupThemeSwitching() {
 function fillHeader() {
   $(".logo-image").src = ASSETS.logo;
 
-  const mainPhone = contacts.phones[0];
-  const phoneLink = $("#header-phone");
-  phoneLink.textContent = mainPhone.label;
-  phoneLink.href = phoneHref(mainPhone.number);
+  // В шапке два номера: сначала российский, затем белорусский
+  const [belarusPhone, russiaPhone] = contacts.phones;
+  [russiaPhone, belarusPhone].forEach((phone, index) => {
+    const phoneLink = $(`#header-phone-${index + 1}`);
+    phoneLink.innerHTML = `<span>${phone.label}</span><span class="phone-badge">${OPERATOR_LOGOS[phone.operator]}</span>`;
+    phoneLink.href = phoneHref(phone.number);
+  });
 }
 
 function fillFooter() {
@@ -1815,86 +1877,86 @@ document.addEventListener("DOMContentLoaded", startSite);
 
 <script>
 const ASSETS = {
-  logo: "assets/logo.png",
-  certificate: "assets/certificate-gs1.jpg",
+  logo: "assets/logo.png?v=2",
+  certificate: "assets/certificate-gs1.jpg?v=2",
   aeroelementPhotos: {
     9005: [
-      "assets/aeroelement-9005-1.webp",
-      "assets/aeroelement-9005-2.webp",
-      "assets/aeroelement-9005-3.webp",
+      "assets/aeroelement-9005-1.webp?v=2",
+      "assets/aeroelement-9005-2.webp?v=2",
+      "assets/aeroelement-9005-3.webp?v=2",
     ],
     3005: [
-      "assets/aeroelement-3005-1.webp",
-      "assets/aeroelement-3005-2.webp",
-      "assets/aeroelement-3005-3.webp",
+      "assets/aeroelement-3005-1.webp?v=2",
+      "assets/aeroelement-3005-2.webp?v=2",
+      "assets/aeroelement-3005-3.webp?v=2",
     ],
     6005: [
-      "assets/aeroelement-6005-1.webp",
-      "assets/aeroelement-6005-2.webp",
-      "assets/aeroelement-6005-3.webp",
+      "assets/aeroelement-6005-1.webp?v=2",
+      "assets/aeroelement-6005-2.webp?v=2",
+      "assets/aeroelement-6005-3.webp?v=2",
     ],
     8017: [
-      "assets/aeroelement-8017-1.webp",
-      "assets/aeroelement-8017-2.webp",
-      "assets/aeroelement-8017-3.webp",
+      "assets/aeroelement-8017-1.webp?v=2",
+      "assets/aeroelement-8017-2.webp?v=2",
+      "assets/aeroelement-8017-3.webp?v=2",
     ],
     7016: [
-      "assets/aeroelement-7016-1.webp",
-      "assets/aeroelement-7016-2.webp",
-      "assets/aeroelement-7016-3.webp",
+      "assets/aeroelement-7016-1.webp?v=2",
+      "assets/aeroelement-7016-2.webp?v=2",
+      "assets/aeroelement-7016-3.webp?v=2",
     ],
   },
-  aeroelementMacroPhoto: "assets/aeroelement-macro.webp",
+  aeroelementMacroPhoto: "assets/aeroelement-macro.webp?v=2",
   flashingTapePhotos: {
     9005: [
-      "assets/primykanie-9005-1.webp",
-      "assets/primykanie-9005-2.webp",
-      "assets/primykanie-9005-3.webp",
+      "assets/primykanie-9005-1.webp?v=2",
+      "assets/primykanie-9005-2.webp?v=2",
+      "assets/primykanie-9005-3.webp?v=2",
     ],
     7016: [
-      "assets/primykanie-7016-1.webp",
-      "assets/primykanie-7016-2.webp",
-      "assets/primykanie-7016-3.webp",
+      "assets/primykanie-7016-1.webp?v=2",
+      "assets/primykanie-7016-2.webp?v=2",
+      "assets/primykanie-7016-3.webp?v=2",
     ],
     8004: [
-      "assets/primykanie-8004-1.webp",
-      "assets/primykanie-8004-2.webp",
-      "assets/primykanie-8004-3.webp",
+      "assets/primykanie-8004-1.webp?v=2",
+      "assets/primykanie-8004-2.webp?v=2",
+      "assets/primykanie-8004-3.webp?v=2",
     ],
     8017: [
-      "assets/primykanie-8017-1.webp",
-      "assets/primykanie-8017-2.webp",
-      "assets/primykanie-8017-3.webp",
+      "assets/primykanie-8017-1.webp?v=2",
+      "assets/primykanie-8017-2.webp?v=2",
+      "assets/primykanie-8017-3.webp?v=2",
     ],
     8019: [
-      "assets/primykanie-8019-1.webp",
-      "assets/primykanie-8019-2.webp",
-      "assets/primykanie-8019-3.webp",
+      "assets/primykanie-8019-1.webp?v=2",
+      "assets/primykanie-8019-2.webp?v=2",
+      "assets/primykanie-8019-3.webp?v=2",
     ],
   },
   eaveTapePhotos: {
-    9005: ["assets/karniznaya-9005-1.webp"],
-    9003: ["assets/karniznaya-9003-1.webp"],
-    8017: ["assets/karniznaya-8017-1.webp"],
-    7016: ["assets/karniznaya-7016-1.webp"],
+    9005: ["assets/karniznaya-9005-1.webp?v=2"],
+    9003: ["assets/karniznaya-9003-1.webp?v=2"],
+    8017: ["assets/karniznaya-8017-1.webp?v=2"],
+    7016: ["assets/karniznaya-7016-1.webp?v=2"],
   },
   // Схемы и инструкции: показываются в конце галереи товара, для любого цвета
   instructionPhotos: {
     aeroelement: [
-      { src: "assets/aeroelement-instruction-1.webp", caption: "схема установки" },
-      { src: "assets/aeroelement-instruction-2.webp", caption: "инструкция по монтажу" },
+      { src: "assets/aeroelement-instruction-1.webp?v=2", caption: "схема установки" },
+      { src: "assets/aeroelement-instruction-2.webp?v=2", caption: "инструкция по монтажу" },
     ],
     primykanie: [
-      { src: "assets/primykanie-instruction-1.webp", caption: "схема применения" },
-      { src: "assets/primykanie-instruction-2.webp", caption: "инструкция по монтажу" },
+      { src: "assets/primykanie-instruction-1.webp?v=2", caption: "схема применения" },
+      { src: "assets/primykanie-instruction-2.webp?v=2", caption: "инструкция по монтажу" },
     ],
   },
   singlePhotos: {
-    butil: "assets/butil-2.webp",
-    psul: "assets/psul-2.webp",
+    butil: "assets/butil-2.webp?v=2",
+    psul: "assets/psul-2.webp?v=2",
   },
   installVideo: "assets/install-video.mp4",
-  installVideoPoster: "assets/install-video-poster.jpg",
+  installVideoPoster: "assets/install-video-poster.jpg?v=2",
 };
 </script>
 
